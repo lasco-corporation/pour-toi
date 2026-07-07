@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour toi ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Karla:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nuit: #171230;
+    --nuit-2: #241a42;
+    --creme: #f7ede8;
+    --rose: #e8a798;
+    --rose-vif: #f0b9ac;
+    --lavande: #9d8bc0;
+    --or: #d9b98a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: radial-gradient(ellipse at 50% 20%, var(--nuit-2) 0%, var(--nuit) 65%);
+    color: var(--creme);
+    font-family: 'Karla', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---------- Étoiles de fond ---------- */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute;
+    background: var(--creme);
+    border-radius: 50%;
+    opacity: 0;
+    animation: scintille 4s ease-in-out infinite;
+  }
+  @keyframes scintille {
+    0%, 100% { opacity: 0; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ---------- Structure ---------- */
+  main {
+    position: relative; z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 8vh 24px 12vh;
+  }
+
+  .ecran { display: none; }
+  .ecran.actif { display: block; animation: apparait 1.2s ease both; }
+
+  @keyframes apparait {
+    from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+    to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+  }
+
+  /* ---------- Typo ---------- */
+  h1, h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); }
+  h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); color: var(--rose-vif); }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--lavande);
+    margin-bottom: 18px;
+  }
+
+  .lettre {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.25rem, 3.4vw, 1.5rem);
+    font-style: italic;
+    line-height: 1.75;
+    color: var(--creme);
+  }
+
+  .paragraphe {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(5px);
+    transition: opacity 1.4s ease, transform 1.4s ease, filter 1.4s ease;
+    margin-bottom: 2.2rem;
+  }
+  .paragraphe.visible {
+    opacity: 1; transform: translateY(0); filter: blur(0);
+  }
+
+  /* ---------- Boutons ---------- */
+  button {
+    font-family: 'Karla', sans-serif;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+
+  .btn-coeur {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+    padding: 14px 26px;
+    border: 1px solid rgba(232, 167, 152, 0.35);
+    border-radius: 999px;
+    transition: all 0.4s ease;
+    background: rgba(232, 167, 152, 0.05);
+  }
+  .btn-coeur:hover {
+    background: rgba(232, 167, 152, 0.14);
+    border-color: var(--rose);
+    transform: translateY(-2px);
+  }
+  .btn-coeur .coeur { color: var(--rose-vif); font-size: 1rem; }
+
+  .choix {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 30px 0;
+  }
+  .choix button {
+    text-align: left;
+    padding: 18px 22px;
+    border: 1px solid rgba(157, 139, 192, 0.35);
+    border-radius: 14px;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--creme);
+    background: rgba(157, 139, 192, 0.06);
+    transition: all 0.35s ease;
+  }
+  .choix button:hover {
+    border-color: var(--rose);
+    background: rgba(232, 167, 152, 0.1);
+    transform: translateX(6px);
+  }
+
+  .reponse-choix {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.3rem;
+    line-height: 1.7;
+    color: var(--rose-vif);
+    margin-top: 26px;
+    min-height: 60px;
+    opacity: 0;
+    transition: opacity 1s ease;
+  }
+  .reponse-choix.visible { opacity: 1; }
+
+  /* ---------- Curseur d'amour ---------- */
+  .zone-curseur { margin: 40px 0; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--lavande), var(--rose));
+    border-radius: 3px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--rose-vif);
+    box-shadow: 0 0 18px rgba(232, 167, 152, 0.8);
+    cursor: grab;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--rose-vif);
+    border: none;
+    box-shadow: 0 0 18px rgba(232, 167, 152, 0.8);
+    cursor: grab;
+  }
+  .labels-curseur {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--lavande);
+    margin-top: 12px;
+  }
+
+  /* ---------- Constellation ---------- */
+  .constellation { margin: 46px auto; width: 100%; }
+  .ville {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    fill: var(--lavande);
+  }
+  .ligne-distance {
+    stroke: var(--rose);
+    stroke-width: 1.4;
+    stroke-dasharray: 5 7;
+    stroke-dashoffset: 600;
+    fill: none;
+    animation: trace 5s ease forwards;
+  }
+  @keyframes trace { to { stroke-dashoffset: 0; } }
+  .point-ville { fill: var(--or); }
+  .halo {
+    fill: none; stroke: var(--or); stroke-width: 1; opacity: 0.5;
+    animation: pulse 2.6s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 0.1; }
+  }
+  .coeur-milieu {
+    fill: var(--rose-vif);
+    opacity: 0;
+    animation: apparait-coeur 1.5s ease 4.2s forwards;
+  }
+  @keyframes apparait-coeur {
+    from { opacity: 0; transform: scale(0.4); transform-origin: center; }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  /* ---------- Final ---------- */
+  .final { text-align: center; }
+  .boutons-final {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 36px;
+  }
+  .coeurs-flottants {
+    position: fixed; inset: 0; pointer-events: none; z-index: 5;
+  }
+  .coeur-flottant {
+    position: absolute;
+    bottom: -40px;
+    font-size: 1.6rem;
+    animation: monte linear forwards;
+  }
+  @keyframes monte {
+    to { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+  }
+
+  .signature {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--or);
+    margin-top: 40px;
+  }
+
+  .centre { text-align: center; }
+  .marge-haut { margin-top: 40px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.2s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="coeurs-flottants" id="coeursFlottants"></div>
+
+<main>
+
+  <!-- ===== ÉCRAN 1 : ACCUEIL ===== -->
+  <section class="ecran actif centre" id="ecran-accueil">
+    <p class="eyebrow" id="accueil-eyebrow"></p>
+    <h1 id="accueil-titre"></h1>
+    <p class="lettre marge-haut" id="accueil-sous-titre"></p>
+    <div class="marge-haut">
+      <button class="btn-coeur" onclick="allerA('ecran-lettre')">
+        <span class="coeur">♥</span> Ouvrir la lettre mère micha
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== ÉCRAN 2 : LA LETTRE ===== -->
+  <section class="ecran" id="ecran-lettre">
+    <p class="eyebrow">Ma lettre pour toi</p>
+    <div class="lettre" id="conteneur-lettre"></div>
+    <div class="centre marge-haut">
+      <button class="btn-coeur" id="btn-suite-lettre">
+        <span class="coeur">♥</span> <span id="texte-btn-lettre">Continuer</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== ÉCRAN 3 : QUESTION À CHOIX ===== -->
+  <section class="ecran" id="ecran-question">
+    <p class="eyebrow">Une petite question</p>
+    <h2 id="question-titre"></h2>
+    <div class="choix" id="conteneur-choix"></div>
+    <p class="reponse-choix" id="reponse-choix"></p>
+    <div class="centre marge-haut" id="btn-apres-question" style="display:none">
+      <button class="btn-coeur" onclick="allerA('ecran-curseur')">
+        <span class="coeur">♥</span> La suite
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== ÉCRAN 4 : LE CURSEUR ===== -->
+  <section class="ecran" id="ecran-curseur">
+    <p class="eyebrow">Sois honnête</p>
+    <h2 id="curseur-titre"></h2>
+    <div class="zone-curseur">
+      <input type="range" min="0" max="100" value="50" id="curseur-amour">
+      <div class="labels-curseur"><span>Un peu</span><span>Énormément</span></div>
+    </div>
+    <div class="centre">
+      <button class="btn-coeur" onclick="validerCurseur()">
+        <span class="coeur">♥</span> Voilà ma réponse
+      </button>
+    </div>
+    <p class="reponse-choix" id="reponse-curseur"></p>
+    <div class="centre marge-haut" id="btn-apres-curseur" style="display:none">
+      <button class="btn-coeur" onclick="allerA('ecran-distance')">
+        <span class="coeur">♥</span> Encore une chose
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== ÉCRAN 5 : LA DISTANCE ===== -->
+  <section class="ecran" id="ecran-distance">
+    <p class="eyebrow">Malgré les kilomètres</p>
+    <svg class="constellation" viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">
+      <circle class="point-ville" cx="70" cy="150" r="5"/>
+      <circle class="halo" cx="70" cy="150" r="12"/>
+      <text class="ville" x="70" y="185" text-anchor="middle" id="ville-1"></text>
+      <circle class="point-ville" cx="530" cy="70" r="5"/>
+      <circle class="halo" cx="530" cy="70" r="12"/>
+      <text class="ville" x="530" y="105" text-anchor="middle" id="ville-2"></text>
+      <path class="ligne-distance" d="M 70 150 Q 300 -20 530 70"/>
+      <path class="coeur-milieu" transform="translate(288, 42) scale(1.1)"
+        d="M12 21s-8-5.3-10.5-10C-0.6 7 1.6 3 5.5 3c2.4 0 4 1.3 6.5 4 2.5-2.7 4.1-4 6.5-4 3.9 0 6.1 4 4 8-2.5 4.7-10.5 10-10.5 10z"/>
+    </svg>
+    <div class="lettre" id="texte-distance"></div>
+    <div class="centre marge-haut">
+      <button class="btn-coeur" onclick="allerA('ecran-final')">
+        <span class="coeur">♥</span> Une dernière chose
+      </button>
+    </div>
+  </section>
+
+  <!-- ===== ÉCRAN 6 : FINAL ===== -->
+  <section class="ecran final" id="ecran-final">
+    <p class="eyebrow">La question la plus importante</p>
+    <h1 id="final-question"></h1>
+    <div class="boutons-final">
+      <button class="btn-coeur" onclick="finir()"><span class="coeur">♥</span> Oui</button>
+      <button class="btn-coeur" onclick="finir()"><span class="coeur">♥</span> Évidemment</button>
+    </div>
+    <p class="reponse-choix" id="message-final"></p>
+    <p class="signature" id="signature" style="opacity:0; transition: opacity 1.5s ease;"></p>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+   ✏️  PERSONNALISE TOUT ICI — c'est le seul endroit à modifier
+   ============================================================ */
+const CONFIG = {
+
+  // Son prénom
+  prenom: "Marielle",
+
+  // Ton prénom (pour la signature)
+  signature: "Avec tout mon amour, Mickael ♥",
+
+  // --- Écran d'accueil ---
+  accueil: {
+    eyebrow: "Quelqu'un pense à toi",
+    titre: "Pour toi, PRÉNOM",
+    sousTitre: "J'ai des choses à te dire. Alors je t'ai écrit une lettre… mais pas une lettre comme les autres."
+  },
+
+  // --- La lettre (chaque élément = un paragraphe qui se dévoile) ---
+  lettre: [
+    "Mon amour, il y a des choses que je ne dis pas assez souvent. Pas parce que je ne les ressens pas, mais parce que les mots me semblent toujours trop petits à côté de ce que j'ai dans le cœur.",
+    "Depuis que tu es entrée dans ma vie, tout a une autre couleur. Les journées ordinaires ne le sont plus vraiment, parce que je sais qu'à un moment, je vais te parler, entendre ta voix, ou juste penser à toi — et ça suffit à tout illuminer.",
+    "Tu es la personne avec qui je veux partager mes bonnes nouvelles en premier. Celle à qui je pense quand quelque chose de drôle arrive. Celle qui me manque même quand on vient à peine de raccrocher.",
+    "Je ne sais pas exactement comment te dire tout ça sans bafouiller. Alors j'ai construit ce petit coin d'internet, juste pour toi mon diamant. Personne d'autre ne le verra jamais. Il est à toi, comme mon cœur."
+  ],
+
+  // --- Question à choix (aucune mauvaise réponse ♥) ---
+  question: {
+    titre: "D'après toi, qu'est-ce que je préfère chez toi ?",
+    choix: [
+      { texte: "Ton sourire", reponse: "Ton sourire, oui… mais pas seulement. C'est tout ce qu'il y a derrière : ta joie, ta lumière, ta façon d'illuminer mes journées sans même t'en rendre compte." },
+      { texte: "Stéphanie et Stella", reponse: "Toi tu piges mon go sûr, ce n'était pas difficile ça j'avoue." },
+      { texte: "Tout, en fait", reponse: "Exactement. C'est cette réponse que je veux que tu choisisses mon cœur parce qu'il n'y a pas qu'une seule chose — c'est l'ensemble, c'est toi, entièrement toi que je préfère." }
+    ],
+    // Ce qui s'affiche après n'importe quel choix, en plus de la réponse
+  },
+
+  // --- Le curseur ---
+  curseur: {
+    titre: "À quel point tu crois que je t'aime ?",
+    reponse: "Peu importe où tu as placé le curseur… c'est encore plus que ça. Il n'y a pas d'échelle assez grande."
+  },
+
+  // --- La distance (Québec ↔ Paris — change les villes si besoin) ---
+  distance: {
+    ville1: "Québec",
+    ville2: "Paris",
+    texte: "Il y a un océan entre nous, des fuseaux horaires, des kilomètres qui n'en finissent plus. Et pourtant, tu n'as jamais été loin. Chaque soir, on regarde le même ciel. Chaque jour, je te choisis, malgré la distance — et je te choisirais encore, peu importe où tu es sur cette carte."
+  },
+
+  // --- Final ---
+  final: {
+    question: "Tu veux bien continuer cette aventure avec moi et construire ton avenir avec moi ?",
+    message: "Oui moi aussi je le veux. Merci d'être toi, merci d'être là, merci d'être nous. Je t'aime."
+  }
+};
+/* ============================================================
+   Fin de la zone à personnaliser ✏️
+   ============================================================ */
+
+
+/* ---------- Injection du contenu ---------- */
+document.getElementById('accueil-eyebrow').textContent = CONFIG.accueil.eyebrow;
+document.getElementById('accueil-titre').textContent = CONFIG.accueil.titre.replace('PRÉNOM', CONFIG.prenom);
+document.getElementById('accueil-sous-titre').textContent = CONFIG.accueil.sousTitre;
+document.getElementById('question-titre').textContent = CONFIG.question.titre;
+document.getElementById('curseur-titre').textContent = CONFIG.curseur.titre;
+document.getElementById('ville-1').textContent = CONFIG.distance.ville1;
+document.getElementById('ville-2').textContent = CONFIG.distance.ville2;
+document.getElementById('texte-distance').textContent = CONFIG.distance.texte;
+document.getElementById('final-question').textContent = CONFIG.final.question;
+
+/* ---------- Étoiles ---------- */
+const stars = document.getElementById('stars');
+for (let i = 0; i < 70; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const taille = Math.random() * 2.2 + 0.6;
+  s.style.width = s.style.height = taille + 'px';
+  s.style.left = Math.random() * 100 + '%';
+  s.style.top = Math.random() * 100 + '%';
+  s.style.animationDelay = Math.random() * 4 + 's';
+  s.style.animationDuration = (3 + Math.random() * 4) + 's';
+  stars.appendChild(s);
+}
+
+/* ---------- Navigation ---------- */
+function allerA(id) {
+  document.querySelectorAll('.ecran').forEach(e => e.classList.remove('actif'));
+  document.getElementById(id).classList.add('actif');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- Lettre progressive ---------- */
+const conteneurLettre = document.getElementById('conteneur-lettre');
+CONFIG.lettre.forEach(txt => {
+  const p = document.createElement('p');
+  p.className = 'paragraphe';
+  p.textContent = txt;
+  conteneurLettre.appendChild(p);
+});
+let idxLettre = 0;
+const paragraphes = conteneurLettre.querySelectorAll('.paragraphe');
+const btnLettre = document.getElementById('btn-suite-lettre');
+const texteBtnLettre = document.getElementById('texte-btn-lettre');
+
+function revelerParagraphe() {
+  if (idxLettre < paragraphes.length) {
+    paragraphes[idxLettre].classList.add('visible');
+    idxLettre++;
+    if (idxLettre === paragraphes.length) texteBtnLettre.textContent = "J'ai une question pour toi";
+  } else {
+    allerA('ecran-question');
+  }
+}
+btnLettre.addEventListener('click', revelerParagraphe);
+// Révéler le premier paragraphe automatiquement à l'ouverture
+const observateur = new MutationObserver(() => {
+  if (document.getElementById('ecran-lettre').classList.contains('actif') && idxLettre === 0) {
+    setTimeout(revelerParagraphe, 500);
+  }
+});
+observateur.observe(document.getElementById('ecran-lettre'), { attributes: true });
+
+/* ---------- Question à choix ---------- */
+const conteneurChoix = document.getElementById('conteneur-choix');
+CONFIG.question.choix.forEach(c => {
+  const b = document.createElement('button');
+  b.textContent = c.texte;
+  b.addEventListener('click', () => {
+    const rep = document.getElementById('reponse-choix');
+    rep.textContent = c.reponse;
+    rep.classList.add('visible');
+    document.getElementById('btn-apres-question').style.display = 'block';
+    conteneurChoix.querySelectorAll('button').forEach(btn => btn.style.opacity = btn === b ? '1' : '0.35');
+  });
+  conteneurChoix.appendChild(b);
+});
+
+/* ---------- Curseur ---------- */
+function validerCurseur() {
+  const rep = document.getElementById('reponse-curseur');
+  rep.textContent = CONFIG.curseur.reponse;
+  rep.classList.add('visible');
+  document.getElementById('btn-apres-curseur').style.display = 'block';
+}
+
+/* ---------- Final ---------- */
+function finir() {
+  const msg = document.getElementById('message-final');
+  msg.textContent = CONFIG.final.message;
+  msg.classList.add('visible');
+  const sig = document.getElementById('signature');
+  sig.textContent = CONFIG.signature;
+  setTimeout(() => sig.style.opacity = '1', 800);
+  pluieDeCoeurs();
+}
+
+function pluieDeCoeurs() {
+  const zone = document.getElementById('coeursFlottants');
+  let compteur = 0;
+  const intervalle = setInterval(() => {
+    const c = document.createElement('span');
+    c.className = 'coeur-flottant';
+    c.textContent = '♥';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.color = Math.random() > 0.5 ? 'var(--rose-vif)' : 'var(--or)';
+    c.style.fontSize = (1 + Math.random() * 1.6) + 'rem';
+    c.style.animationDuration = (4 + Math.random() * 4) + 's';
+    zone.appendChild(c);
+    setTimeout(() => c.remove(), 9000);
+    compteur++;
+    if (compteur > 60) clearInterval(intervalle);
+  }, 180);
+}
+</script>
+</body>
+</html>
